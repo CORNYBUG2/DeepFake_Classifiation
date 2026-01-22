@@ -12,10 +12,13 @@ def read_root():
     return {"Hello": "World"}
 
 @app.post("/predict")
-def predict_endpoint(file: UploadFile = File(...)):
+async def predict_endpoint(file: UploadFile = File(...)):
+    data = await file.read()
+
     return {
         "filename": file.filename,
-        "content_type": file.content_type
+        "content_type": file.content_type,
+        "size_bytes": len(data)
     }
 
 @app.get("/")
