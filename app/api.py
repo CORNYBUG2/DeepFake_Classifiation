@@ -1,26 +1,18 @@
-from typing import Union
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, HTTPException
 
-
-from fastapi import FastAPI
+from app.preprocess import process_image_bytes
+from app.inference import predict
 
 app = FastAPI()
 
-
-@app.get("/something")
-def read_root():
-    return {"Hello": "World"}
-
 @app.post("/predict")
 async def predict_endpoint(file: UploadFile = File(...)):
-    data = await file.read()
+    image_bytes = await file.read()
 
-    return {
-        "filename": file.filename,
-        "content_type": file.content_type,
-        "size_bytes": len(data)
-    }
+    try:
+        tensor = process_image_bytes(image_bytes)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid image")
 
-@app.get("/")
-def somefunc():
-    return {"This is the main page"}
+    result = predict(tensor)
+    return result
