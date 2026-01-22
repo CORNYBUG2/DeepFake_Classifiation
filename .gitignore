@@ -1,0 +1,10 @@
+# Model artifacts
+artifacts/*.h5
+artifacts/*.keras
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Test images
+testsuub/
